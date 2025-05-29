@@ -29,30 +29,47 @@ GitHub Actions запускает полный pipeline (сборка + unit-т�
 ```yaml
 name: Android CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [ "tests", "develop", "main" ]
+  pull_request:
+    branches: [ "tests", "develop", "main" ]
 
 jobs:
   build:
+    name: Build project
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: gradle
-      - run: chmod +x gradlew
-      - run: ./gradlew build
 
-  unit-test:
-    needs: build
-    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
           java-version: '17'
+          distribution: 'temurin'
           cache: gradle
-      - run: chmod +x gradlew
-      - run: ./gradlew test
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x wordle_project/gradlew
+      - name: Build with Gradle
+        working-directory: ./wordle_project
+        run: ./gradlew build
+
+  Unit-test:
+    name: Run unit tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x wordle_project/gradlew
+      - name: Run unit tests
+        working-directory: ./wordle_project
+        run: ./gradlew test
